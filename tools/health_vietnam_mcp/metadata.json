@@ -1,0 +1,37 @@
+{
+  "name": "health_vietnam_mcp",
+  "display_name": "Health Vietnam Medical & Clinical Calculator MCP",
+  "description": "Queries Health Vietnam's public zero-auth Streamable HTTP MCP server (https://healthvietnam.com/mcp) to search 8-language evidence-based medical/nutrition guides, compute 41 WHO & Asia-Pacific clinical calculators (BMI, BMR, renal/metabolic, maternal/pediatric), and retrieve medical knowledge graphs.",
+  "category": "Search & Web",
+  "language": "python",
+  "mcp_compatible": true,
+  "author": {
+    "name": "Health Vietnam",
+    "github": "healthvietnam"
+  },
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "MCP tool to invoke: search_medical_guides, get_medical_knowledge_graph, list_health_topics, recommend_clinical_tools, calculate_health_metric, or get_clinical_methodology",
+        "default": "search_medical_guides"
+      },
+      "query": {
+        "type": "string",
+        "description": "Medical, nutrition, lab, or clinical calculator query (used by search, knowledge graph, and recommendation actions)"
+      },
+      "lang": {
+        "type": "string",
+        "description": "BCP-47 language code: vi, en, zh, lo, km, my, th, or id (default: en)",
+        "default": "en"
+      },
+      "arguments": {
+        "type": "object",
+        "description": "Optional raw argument dictionary passed directly to the selected MCP tool (e.g. calculator slug and inputs for calculate_health_metric)"
+      }
+    },
+    "required": ["action"]
+  },
+  "env_vars": []
+}
