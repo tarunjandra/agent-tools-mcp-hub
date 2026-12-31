@@ -1,4 +1,4 @@
-"""Wallet-free, read-only native USDC bridge previews."""
+"""Wallet-free, read-only USDC transfer previews via deBridge."""
 
 import json
 import re

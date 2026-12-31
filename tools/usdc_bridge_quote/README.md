@@ -1,6 +1,6 @@
 # USDC bridge quote
 
-Preview how much native USDC would arrive on another network. The tool calls [Bitpont](https://www.bitpont.com/bridge/base/usdc/solana/usdc/#bridgeTicket) once, with the route, amount and a 50 bps slippage setting. No account, wallet address or API key is required.
+Preview how much USDC would arrive on another network via deBridge. The tool calls [Bitpont](https://www.bitpont.com/bridge/base/usdc/solana/usdc/#bridgeTicket) once, with the route, amount and a 50 bps slippage setting. No account, wallet address or API key is required.
 
 Run from this directory with Python 3.11 or later.
 

@@ -1,7 +1,7 @@
 {
   "name": "usdc_bridge_quote",
   "display_name": "USDC Bridge Quote",
-  "description": "Preview a native USDC transfer between two chains via Bitpont, including minimum output, fees and a link for manual review.",
+  "description": "Preview a cross-chain USDC transfer through Bitpont's deBridge quote endpoint, including minimum output, fees and a link for manual review.",
   "category": "Finance",
   "language": "python",
   "mcp_compatible": true,
