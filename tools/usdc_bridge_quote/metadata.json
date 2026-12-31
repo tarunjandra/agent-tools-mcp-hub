@@ -1,0 +1,51 @@
+{
+  "name": "usdc_bridge_quote",
+  "display_name": "USDC Bridge Quote",
+  "description": "Preview a native USDC transfer between two chains via Bitpont, including minimum output, fees and a link for manual review.",
+  "category": "Finance",
+  "language": "python",
+  "mcp_compatible": true,
+  "author": {
+    "name": "Viorel Brisc",
+    "github": "viorelbrisc"
+  },
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "source": {
+        "type": "string",
+        "enum": [
+          "base",
+          "solana",
+          "arbitrum",
+          "ethereum",
+          "avalanche",
+          "polygon"
+        ],
+        "description": "Network holding the USDC."
+      },
+      "destination": {
+        "type": "string",
+        "enum": [
+          "base",
+          "solana",
+          "arbitrum",
+          "ethereum",
+          "avalanche",
+          "polygon"
+        ],
+        "description": "Receiving network, different from source."
+      },
+      "amount": {
+        "type": "string",
+        "description": "Positive USDC amount, up to six decimal places, e.g. 100.25."
+      }
+    },
+    "required": [
+      "source",
+      "destination",
+      "amount"
+    ]
+  },
+  "env_vars": []
+}
