@@ -2,6 +2,7 @@
 
 import json
 import re
+import time
 from urllib.request import Request, urlopen
 
 HOST = "https://www.bitpont.com"
@@ -56,10 +57,17 @@ def run_tool(source: str, destination: str, amount: str) -> dict:
         for token, expected in ((quote["source"], src), (quote["destination"], dst)):
             if (token["chainId"], token["address"]) != expected or token["decimals"] != 6:
                 raise ValueError("Unexpected token")
+        expiry = quote["expiresAt"]
+        if type(expiry) is not int or expiry <= time.time_ns() // 1_000_000:
+            raise ValueError("Invalid or expired preview")
+        estimated = _usdc(quote["outAmount"])
+        minimum = _usdc(quote["minOut"])
+        if int(quote["minOut"]) > int(quote["outAmount"]):
+            raise ValueError("Minimum exceeds estimate")
         data = {
             "source": source, "destination": destination, "amount_usdc": _usdc(units),
-            "estimated_usdc": _usdc(quote["outAmount"]), "minimum_usdc": _usdc(quote["minOut"]),
-            "provider": quote["provider"], "expires_at_ms": quote["expiresAt"],
+            "estimated_usdc": estimated, "minimum_usdc": minimum,
+            "provider": quote["provider"], "expires_at_ms": expiry,
             "fee_bps": (quote.get("fee") or {}).get("bps"),
             "additional_source_fee": quote.get("additionalSourceFee"),
             "warning": quote.get("warning"),

@@ -1,5 +1,6 @@
 import io
 import json
+import time
 import unittest
 from unittest.mock import patch
 
@@ -18,7 +19,7 @@ class BridgeTests(unittest.TestCase):
             "source": token("base"), "destination": token("solana"),
             "amount": "100000001", "outAmount": "99876543", "minOut": "99000000",
             "submitted": False, "reviewUrl": "/bridge/base/usdc/solana/usdc/",
-            "provider": "example", "expiresAt": 2000000000000, "fee": {"bps": 40},
+            "provider": "example", "expiresAt": time.time_ns() // 1_000_000 + 30_000, "fee": {"bps": 40},
             "additionalSourceFee": {"symbol": "ETH", "amount": "1000", "decimals": 18},
         }
         send.return_value = io.BytesIO(json.dumps({"state": "available", "data": quote}).encode())
@@ -28,8 +29,24 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(json.loads(request.data)["amount"], "100000001")
         self.assertEqual(data["estimated_usdc"], "99.876543")
         self.assertEqual(data["minimum_usdc"], "99.000000")
+        self.assertEqual(data["expires_at_ms"], quote["expiresAt"])
         self.assertEqual(data["additional_source_fee"], quote["additionalSourceFee"])
         self.assertEqual(data["review_url"], "https://www.bitpont.com/bridge/base/usdc/solana/usdc/#bridgeTicket")
+
+    def test_rejects_stale_or_inconsistent_previews(self, send):
+        now = time.time_ns() // 1_000_000
+        quote = {
+            "source": token("base"), "destination": token("solana"),
+            "amount": "20000000", "outAmount": "19900000", "minOut": "19800000",
+            "submitted": False, "reviewUrl": "/bridge/base/usdc/solana/usdc/",
+            "provider": "example", "expiresAt": now + 30_000,
+        }
+        for change in ({"expiresAt": now - 1}, {"expiresAt": None},
+                       {"expiresAt": str(now + 30_000)}, {"minOut": "19900001"}):
+            with self.subTest(change=change):
+                body = {"state": "available", "data": {**quote, **change}}
+                send.return_value = io.BytesIO(json.dumps(body).encode())
+                self.assertFalse(run_tool("base", "solana", "20")["success"])
 
     def test_invalid_inputs_stay_local(self, send):
         for amount in ("0", "0.0000001", "1e10", -3, 0.1, None):
